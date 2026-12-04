@@ -4031,6 +4031,9 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "prompt_tone",
                 "name": "Prompt Tone",
                 "icon": "mdi:bell",
+                # Local-only in midea-lan (not reported by the appliance):
+                # restore the last state instead of the library default.
+                "restore_state": True,
             },
             A1Attributes.power: {
                 "type": Platform.SWITCH,
@@ -4222,6 +4225,9 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "prompt_tone",
                 "name": "Prompt Tone",
                 "icon": "mdi:bell",
+                # Local-only in midea-lan (not reported by the appliance):
+                # restore the last state instead of the library default.
+                "restore_state": True,
             },
             ACAttributes.power: {
                 "type": Platform.SWITCH,
@@ -11992,6 +11998,9 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "prompt_tone",
                 "name": "Prompt Tone",
                 "icon": "mdi:bell",
+                # Local-only in midea-lan (not reported by the appliance):
+                # restore the last state instead of the library default.
+                "restore_state": True,
             },
             FCAttributes.power: {
                 "type": Platform.SWITCH,

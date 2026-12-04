@@ -215,6 +215,8 @@ Known settings:
 | switch.{DEVICEID}\_rate_select                 | select        | Power Rate Limit                 |
 | switch.{DEVICEID}\_fan_speed                   | number        | Fan Speed Percent                |
 
+> **Note:** The appliance does not report the Prompt Tone (buzzer) setting; the integration keeps it locally and sends it with each command. Its last state is restored after a Home Assistant restart or an integration reload.
+
 Service diagnostic entities are optional. Devices that do not return the
 corresponding Midea group data may leave these entities in an unknown state.
 

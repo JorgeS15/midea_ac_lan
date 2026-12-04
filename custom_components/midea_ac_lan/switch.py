@@ -3,10 +3,17 @@
 from typing import Any, cast
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_DEVICE_ID, CONF_SWITCHES, Platform
+from homeassistant.const import (
+    CONF_DEVICE_ID,
+    CONF_SWITCHES,
+    STATE_OFF,
+    STATE_ON,
+    Platform,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import ToggleEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
 from midealan.device import DeviceType, MideaDevice
 from midealan.devices.ed import DeviceAttributes as EDAttributes
 from midealan.devices.ed import MideaEDDevice
@@ -46,6 +53,8 @@ async def async_setup_entry(
             dev = MideaEDTeaBarBoilSwitch(device, entity_key)
         elif device.device_type == DeviceType.ED and entity_key == "tea_bar_child_lock":
             dev = MideaEDTeaBarChildLockSwitch(device, entity_key)
+        elif config.get("restore_state"):
+            dev = MideaRestoreSwitch(device, entity_key)
         else:
             dev = MideaSwitch(device, entity_key)
         switches.append(dev)
@@ -96,6 +105,37 @@ class MideaSwitch(MideaEntity, ToggleEntity):
             self._optimistic_value = False
             if self.hass:
                 self.schedule_update_if_running()
+
+
+class MideaRestoreSwitch(MideaSwitch, RestoreEntity):
+    """Switch for a setting that only lives in the midea-lan device object.
+
+    Some settings, such as ``prompt_tone`` (buzzer) on AC, A1 and FC
+    appliances, are never reported by the appliance. midea-lan keeps them in
+    memory, adds them to each outgoing command, and initializes them with a
+    hard-coded default on every start. Restore the last Home Assistant state
+    so a restart or reload does not silently reset the user's choice.
+    Only use ``restore_state`` for such local-only attributes: restoring an
+    attribute the appliance reports would send a command on every start.
+    """
+
+    async def async_added_to_hass(self) -> None:
+        """Re-apply the last known on/off state to the device object."""
+        await super().async_added_to_hass()
+        last_state = await self.async_get_last_state()
+        if last_state is None or last_state.state not in {STATE_ON, STATE_OFF}:
+            return
+        value = self._config.get(
+            "on_value" if last_state.state == STATE_ON else "off_value",
+            last_state.state == STATE_ON,
+        )
+        if self._device.get_attribute(self._state_attribute_key) == value:
+            return
+        await self.hass.async_add_executor_job(
+            self._device.set_attribute,
+            self._attribute_key,
+            value,
+        )
 
 
 class MideaEDTeaBarBoilSwitch(MideaSwitch):
